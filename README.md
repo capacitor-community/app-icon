@@ -26,7 +26,7 @@
 
 > Changing the app icon is only allowed when the app is in the foreground (iOS).
 
-On iOS, alternate icons configured as app icon sets are system-wide (Home Screen, Settings, Spotlight, and Notifications). See [iOS: system-wide icons and App Store guideline 4.6](#ios-system-wide-icons-and-app-store-guideline-46).
+On iOS, alternate icons configured as app icon sets are system-wide (Home Screen, Settings, Spotlight, and elsewhere). See [iOS: system-wide icons and App Store guideline 4.6](#ios-system-wide-icons-and-app-store-guideline-46).
 
 ## Installation
 
@@ -142,7 +142,7 @@ Then fill with images 1024x1024px
 
 ### iOS: system-wide icons and App Store guideline 4.6
 
-An alternate icon is an app icon set in the asset catalog. Fill the set with one 1024×1024 image (Single Size) or with an image per size (All Sizes). [Apple’s asset catalog guide](https://developer.apple.com/documentation/xcode/configuring-your-app-icon) generates every system size from that single 1024×1024 image, and those sizes are what the Home Screen, Settings, and search use. The [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/app-icons) also scale the app icon for Settings and notifications, so Spotlight and Notifications follow the same set. `change()` switches that icon everywhere at once.
+An alternate icon is an app icon set in the asset catalog. Fill the set with one 1024×1024 image (Single Size) or with an image per size (All Sizes). [Apple’s asset catalog guide](https://developer.apple.com/documentation/xcode/configuring-your-app-icon) generates every system size from that single 1024×1024 image, and those sizes are what the Home Screen, Settings, and search use. Apple’s [alternate app icons](https://developer.apple.com/documentation/xcode/configuring-your-app-to-use-alternate-app-icons) sample says the selected icon appears on the Home Screen, in Spotlight, and elsewhere in the system. `change()` changes the icon the system displays for the app.
 
 `Include All App Icon Assets` (`ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS`) and `Alternate App Icon Sets` (`ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`) are the settings that include the sets. Xcode writes `CFBundleAlternateIcons` from them. The hand-written `CFBundleAlternateIcons` / `CFBundleIconFiles` entry and the separate `icon`, `icon@2x`, and `icon@3x` files from the 2021 instructions are obsolete: asset catalogs and the single 1024×1024 image (Xcode 14 and later) replaced them.
 
