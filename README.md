@@ -146,7 +146,7 @@ Then fill with images 1024x1024px
 import { AppIcon } from '@capacitor-community/app-icon';
 
 const changeIcon = async (iconName) => {
-  const disable = ['ionic', 'ionitron'].filter(n => n !== iconName); // every non-selected alias
+  const disable = ['stencil', 'ionic', 'ionitron'].filter(n => n !== iconName); // every non-selected alias
   await AppIcon.change({name: iconName, suppressNotification: true, disable});
 }
 
