@@ -63,7 +63,13 @@ Add the alternate icons directly to your android project in `app/src/main/res`.
 
 ### Setup ApplicationManifest.xml
 
-Each alternate icon is represented by an [`<activity-alias>`](https://developer.android.com/guide/topics/manifest/activity-alias-element). Add all the alternative icons to the `ApplicationManifest.xml` as child elements under `<application>`. The `name` attribute on `<activity-alias>` must be prefixed with dot `.` See [ApplicationManifest.xml](https://github.com/capacitor-community/app-icon/blob/android-support/example/android/app/src/main/AndroidManifest.xml) for full example.
+Each alternate icon is represented by an [`<activity-alias>`](https://developer.android.com/guide/topics/manifest/activity-alias-element). Add all the alternative icons to the `ApplicationManifest.xml` as child elements under `<application>`. The `name` attribute on `<activity-alias>` must be prefixed with dot `.`.
+
+Exactly one launcher entry may be enabled at install: the default-icon alias gets `android:enabled="true"` and every alternate alias gets `android:enabled="false"`. Otherwise Android shows one launcher icon per alias ([#49](https://github.com/capacitor-community/app-icon/issues/49)).
+
+When calling `change()`, pass every non-selected alias in `disable`.
+
+See [ApplicationManifest.xml](https://github.com/capacitor-community/app-icon/blob/main/example/android/app/src/main/AndroidManifest.xml) for the full example.
 
 ```xml
 <application>
@@ -95,10 +101,21 @@ Each alternate icon is represented by an [`<activity-alias>`](https://developer.
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
     </activity-alias>
-  
-  <!-- additional <activity-alias> -->
+    <activity-alias
+        android:label="Ionic"
+        android:icon="@drawable/ionic"
+        android:roundIcon="@drawable/ionic"
+        android:name=".ionic"
+        android:enabled="false"
+        android:exported="true"
+        android:targetActivity=".MainActivity">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
 
-<application>
+</application>
 ```
 
 ## iOS Configuration
@@ -129,7 +146,8 @@ Then fill with images 1024x1024px
 import { AppIcon } from '@capacitor-community/app-icon';
 
 const changeIcon = async (iconName) => {
-  await AppIcon.change({name: iconName, suppressNotification: true});
+  const disable = ['stencil', 'ionic', 'ionitron'].filter(n => n !== iconName); // every non-selected alias
+  await AppIcon.change({name: iconName, suppressNotification: true, disable});
 }
 
 const getName = async () => {
