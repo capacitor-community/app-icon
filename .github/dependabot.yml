@@ -11,7 +11,6 @@ updates:
     commit-message:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
-      include: scope
     cooldown:
       semver-major-days: 14
       semver-minor-days: 3
@@ -41,7 +40,6 @@ updates:
     open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(example-deps)"
-      include: scope
     cooldown:
       semver-major-days: 14
       semver-minor-days: 5
@@ -64,7 +62,6 @@ updates:
     open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(android-deps)"
-      include: scope
     cooldown:
       default-days: 3
 
@@ -77,7 +74,6 @@ updates:
     open-pull-requests-limit: 2
     commit-message:
       prefix: "chore(example-android-deps)"
-      include: scope
     cooldown:
       default-days: 3
 
