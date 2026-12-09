@@ -1,5 +1,15 @@
 # Change Log
 
+## [8.0.0](https://github.com/capacitor-community/app-icon/compare/v7.0.0...v8.0.0) (2026-12-02)
+
+### Breaking Changes
+
+* Capacitor core >= 9 (peer dependencies 9.x)
+* iOS 16 minimum deployment target
+* Android minSdk 26
+* Android Gradle Plugin 9 (Gradle 9, compileSdk 37)
+* Node 24 for CI and tooling
+
 ## [6.0.0](https://github.com/capacitor-community/app-icon/compare/v5.0.0...v6.0.0) (2025-01-22)
 
 ### Features

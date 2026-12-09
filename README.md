@@ -24,10 +24,9 @@
 
 ## Before Starting
 
-> This plugin only changes the main app icon on the device homescreen. The icon in springboard and in other areas will not change and continue to show the original. (iOS)
-
 > Changing the app icon is only allowed when the app is in the foreground (iOS).
 
+On iOS, alternate icons configured as app icon sets are system-wide (Home Screen, Settings, Spotlight, and elsewhere). See [iOS: system-wide icons and App Store guideline 4.6](#ios-system-wide-icons-and-app-store-guideline-46).
 
 ## Dependency Updates
 
@@ -45,6 +44,22 @@ npm install @capacitor-community/app-icon
 npx cap sync
 ```
 
+### iOS: Swift Package Manager and CocoaPods
+
+Capacitor 9 creates new iOS projects with Swift Package Manager (SPM), and this plugin supports SPM. It also ships a CocoaPods podspec, so CocoaPods projects keep working. In both cases the install steps above are all you need. The plugin requires iOS 16 or later.
+
+This version supports Capacitor 9; minimum iOS 16, Android minSdk 26.
+
+To start a new project on CocoaPods instead of SPM, add the iOS platform with:
+
+```bash
+npx cap add ios --packagemanager CocoaPods
+```
+
+The podspec ships in the npm package and `npx cap sync` installs it from `node_modules`. The plugin isn't published to CocoaPods trunk, so [trunk becoming read-only](https://blog.cocoapods.org/CocoaPods-Specs-Repo) (planned for December 2, 2026) doesn't affect it.
+
+To move an existing CocoaPods project to SPM, run `npx cap spm-migration-assistant` and follow the two manual Xcode steps in the [Capacitor SPM guide](https://capacitorjs.com/docs/ios/spm).
+
 ## Configuration
 
 The alternate icons need to be included within the app bundle and referenced in the project prior to using this plugin. It is not possible to switch to any icon on the fly without adding it to the project first. Below are the configurations steps for each platform.
@@ -57,7 +72,13 @@ Add the alternate icons directly to your android project in `app/src/main/res`.
 
 ### Setup ApplicationManifest.xml
 
-Each alternate icon is represented by an [`<activity-alias>`](https://developer.android.com/guide/topics/manifest/activity-alias-element). Add all the alternative icons to the `ApplicationManifest.xml` as child elements under `<application>`. The `name` attribute on `<activity-alias>` must be prefixed with dot `.` See [ApplicationManifest.xml](https://github.com/capacitor-community/app-icon/blob/android-support/example/android/app/src/main/AndroidManifest.xml) for full example.
+Each alternate icon is represented by an [`<activity-alias>`](https://developer.android.com/guide/topics/manifest/activity-alias-element). Add all the alternative icons to the `ApplicationManifest.xml` as child elements under `<application>`. The `name` attribute on `<activity-alias>` must be prefixed with dot `.`.
+
+Exactly one launcher entry may be enabled at install: the default-icon alias gets `android:enabled="true"` and every alternate alias gets `android:enabled="false"`. Otherwise Android shows one launcher icon per alias ([#49](https://github.com/capacitor-community/app-icon/issues/49)).
+
+When calling `change()`, pass every non-selected alias in `disable`.
+
+See [ApplicationManifest.xml](https://github.com/capacitor-community/app-icon/blob/main/example/android/app/src/main/AndroidManifest.xml) for the full example.
 
 ```xml
 <application>
@@ -89,10 +110,21 @@ Each alternate icon is represented by an [`<activity-alias>`](https://developer.
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
     </activity-alias>
-  
-  <!-- additional <activity-alias> -->
+    <activity-alias
+        android:label="Ionic"
+        android:icon="@drawable/ionic"
+        android:roundIcon="@drawable/ionic"
+        android:name=".ionic"
+        android:enabled="false"
+        android:exported="true"
+        android:targetActivity=".MainActivity">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
 
-<application>
+</application>
 ```
 
 ## iOS Configuration
@@ -117,13 +149,24 @@ Then fill with images 1024x1024px
 
 ![Build Settings XCode](./media/xcode_build_settings.png)
 
+### iOS: system-wide icons and App Store guideline 4.6
+
+An alternate icon is an app icon set in the asset catalog. Fill the set with one 1024×1024 image (Single Size) or with an image per size (All Sizes). [Apple’s asset catalog guide](https://developer.apple.com/documentation/xcode/configuring-your-app-icon) generates every system size from that single 1024×1024 image, and those sizes are what the Home Screen, Settings, and search use. Apple’s [alternate app icons](https://developer.apple.com/documentation/xcode/configuring-your-app-to-use-alternate-app-icons) sample says the selected icon appears on the Home Screen, in Spotlight, and elsewhere in the system. `change()` changes the icon the system displays for the app.
+
+`Include All App Icon Assets` (`ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS`) and `Alternate App Icon Sets` (`ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`) are the settings that include the sets. Xcode writes `CFBundleAlternateIcons` from them. The hand-written `CFBundleAlternateIcons` / `CFBundleIconFiles` entry and the separate `icon`, `icon@2x`, and `icon@3x` files from the 2021 instructions are obsolete: asset catalogs and the single 1024×1024 image (Xcode 14 and later) replaced them.
+
+`change()` calls [`setAlternateIconName(_:completionHandler:)`](<https://developer.apple.com/documentation/uikit/uiapplication/setalternateiconname(_:completionhandler:)>). `reset()` calls the same method with `nil`, which restores the primary icon. Call `change()` from a user action, such as a tapped settings row, and offer `reset()` so the person can switch back. The example app does this from list rows and a Reset button.
+
+[App Store Review Guideline 4.6](https://developer.apple.com/app-store/review/guidelines/#design) used to require a user-initiated change, a way back to the original icon, and the same artwork in Settings, Notifications, and the Home Screen. The June 10, 2024 guidelines update replaced section 4.6 with "Intentionally omitted." Apple’s [alternate app icons](https://developer.apple.com/documentation/xcode/configuring-your-app-to-use-alternate-app-icons) sample still changes the icon when someone selects it in the app and passes `nil` to restore the primary icon. The Human Interface Guidelines still describe alternate icons as a choice in the app’s settings.
+
 ## Usage
 
 ```javascript
 import { AppIcon } from '@capacitor-community/app-icon';
 
 const changeIcon = async (iconName) => {
-  await AppIcon.change({name: iconName, suppressNotification: true});
+  const disable = ['stencil', 'ionic', 'ionitron'].filter(n => n !== iconName); // every non-selected alias
+  await AppIcon.change({name: iconName, suppressNotification: true, disable});
 }
 
 const getName = async () => {
