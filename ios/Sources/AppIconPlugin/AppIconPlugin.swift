@@ -31,7 +31,7 @@ public class AppIconPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func reset(_ call: CAPPluginCall) {
 
-        setIcon(iconName: nil, suppressNotification: false, call)
+        setIcon(iconName: nil, call)
     }
 
     @objc func change(_ call: CAPPluginCall) {
@@ -42,10 +42,10 @@ public class AppIconPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
 
-        setIcon(iconName: iconName, suppressNotification: false, call)
+        setIcon(iconName: iconName, call)
     }
 
-    func setIcon(iconName: String?, suppressNotification: Bool = false, _ call: CAPPluginCall) {
+    func setIcon(iconName: String?, _ call: CAPPluginCall) {
         DispatchQueue.main.async {
             // Check if the app supports alternating icons
             guard UIApplication.shared.supportsAlternateIcons else {
@@ -53,27 +53,11 @@ public class AppIconPlugin: CAPPlugin, CAPBridgedPlugin {
                 return
             }
 
-            if suppressNotification {
-                if UIApplication.shared.responds(to: #selector(getter: UIApplication.supportsAlternateIcons)) && UIApplication.shared.supportsAlternateIcons {
-                    typealias setAlternateIconName = @convention(c) (NSObject, Selector, NSString?, @escaping (NSError) -> Void) -> Void
-
-                    let selectorString = "_setAlternateIconName:completionHandler:"
-
-                    let selector = NSSelectorFromString(selectorString)
-                    let imp = UIApplication.shared.method(for: selector)
-                    let method = unsafeBitCast(imp, to: setAlternateIconName.self)
-                    method(UIApplication.shared, selector, iconName as NSString?, { _ in })
-
+            UIApplication.shared.setAlternateIconName(iconName) { error in
+                if let error = error {
+                    call.reject(error.localizedDescription, nil, error)
+                } else {
                     call.resolve()
-                }
-
-            } else {
-                UIApplication.shared.setAlternateIconName(iconName) { error in
-                    if let error = error {
-                        call.reject(error.localizedDescription, nil, error)
-                    } else {
-                        call.resolve()
-                    }
                 }
             }
         }
