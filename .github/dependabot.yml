@@ -50,9 +50,10 @@ updates:
           - "*"
 
   # Swift Package Manager applies: Package.swift and Package.resolved exist
-  # at the repository root. The only declared dependency is Capacitor's
-  # swift package `capacitor`. Major updates to that package are ignored
-  # because bumping Capacitor is a deliberate release decision.
+  # at the repository root. Dependabot names Swift dependencies by the
+  # normalized source URL, so Capacitor is `github.com/ionic-team/capacitor`,
+  # not the package identity `capacitor`. Major updates to that package are
+  # ignored because bumping Capacitor is a deliberate release decision.
   - package-ecosystem: swift
     directory: "/"
     schedule:
@@ -61,7 +62,7 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     ignore:
-      - dependency-name: "capacitor"
+      - dependency-name: "github.com/ionic-team/capacitor"
         update-types:
           - "version-update:semver-major"
 
