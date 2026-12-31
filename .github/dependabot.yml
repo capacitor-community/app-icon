@@ -11,6 +11,11 @@ updates:
   # npm for the plugin root and the example app. A single block with
   # directories covers both manifests. Development updates are grouped
   # into one weekly PR; production updates in /example are a second group.
+  # Commit prefixes and cooldown match upstream PR #94's root npm block:
+  # chore(deps), chore(deps-dev), and 14/3/1 day cooldowns. #94's
+  # example-only prefix and cooldown can't be applied per directory
+  # without splitting the block, which would break the single weekly
+  # dev PR, so the root values apply to both directories.
   # @capacitor/* majors are ignored because raising the Capacitor baseline
   # is a deliberate release decision. The pattern also matches the 0.x
   # @capacitor/docgen, where Dependabot treats 0.MINOR as the major part,
@@ -24,6 +29,11 @@ updates:
     open-pull-requests-limit: 3
     commit-message:
       prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+    cooldown:
+      semver-major-days: 14
+      semver-minor-days: 3
+      semver-patch-days: 1
     groups:
       npm-development:
         dependency-type: development
@@ -40,13 +50,14 @@ updates:
 
   # GitHub Actions used by CI under /.github/workflows. Weekly, with every
   # action in one group so action bumps stay in a single pull request.
+  # Commit prefix chore(ci-deps) comes from upstream PR #94. No cooldown.
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "chore(ci-deps)"
     groups:
       github-actions:
         patterns:
@@ -57,13 +68,14 @@ updates:
   # normalized source URL, so Capacitor is `github.com/ionic-team/capacitor`,
   # not the package identity `capacitor`. Major updates to that package are
   # ignored because bumping Capacitor is a deliberate release decision.
+  # Commit prefix chore(ios-deps) comes from upstream PR #94. No cooldown.
   - package-ecosystem: swift
     directory: "/"
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "chore(ios-deps)"
     ignore:
       - dependency-name: "github.com/ionic-team/capacitor"
         update-types:
