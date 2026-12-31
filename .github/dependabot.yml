@@ -1,0 +1,75 @@
+---
+# Conservative Dependabot version updates only.
+# Security updates are not configured here.
+# Bumping the Capacitor peer range is a deliberate release decision, so
+# major updates to Capacitor packages are ignored below.
+# No labels, assignees, or reviewers: this repository has none that match.
+
+version: 2
+updates:
+  # npm for the plugin root and the example app. A single block with
+  # directories covers both manifests. Development updates are grouped
+  # into one weekly PR; production updates in /example are a second group.
+  # @capacitor/* majors are ignored because the Capacitor peer range is a
+  # deliberate release decision.
+  - package-ecosystem: npm
+    directories:
+      - "/"
+      - "/example"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      npm-development:
+        dependency-type: development
+        patterns:
+          - "*"
+      npm-production:
+        dependency-type: production
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: "@capacitor/*"
+        update-types:
+          - "version-update:semver-major"
+
+  # GitHub Actions used by CI under /.github/workflows. Weekly, with every
+  # action in one group so action bumps stay in a single pull request.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # Swift Package Manager applies: Package.swift and Package.resolved exist
+  # at the repository root. The only declared dependency is Capacitor's
+  # swift package `capacitor`. Major updates to that package are ignored
+  # because bumping Capacitor is a deliberate release decision.
+  - package-ecosystem: swift
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    ignore:
+      - dependency-name: "capacitor"
+        update-types:
+          - "version-update:semver-major"
+
+# Gradle is omitted for /android and /example/android.
+# /android/build.gradle is a Capacitor library module: androidx and junit
+# versions are rootProject.ext ternaries, and capacitor-android is a
+# project dependency Dependabot cannot update. /example/android is a real
+# Gradle project, but library versions live in variables.gradle, which
+# Dependabot does not fetch (apply-from files must include "dependencies"
+# in the name). The leftover classpath pins would not produce meaningful
+# library updates for this layout.
