@@ -4,7 +4,9 @@
 
 ### Bug Fixes
 
-* Capacitor core >= 9.2.0 (peer dependencies 9.2.x)
+* Bump Capacitor to 9.2.1
+* Raise the minimum Capacitor version to 9.2.0 in the `@capacitor/core` peer dependency and in Package.swift, to pick up the fix for GHSA-7h4g-wwcm-g79w
+* Clear the dev-dependency npm audit advisories
 
 ## [8.0.0](https://github.com/capacitor-community/app-icon/compare/v7.0.0...v8.0.0) (2026-12-02)
 
