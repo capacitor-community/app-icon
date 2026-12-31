@@ -39,7 +39,7 @@ npx cap sync
 
 Capacitor 9 creates new iOS projects with Swift Package Manager (SPM), and this plugin supports SPM. It also ships a CocoaPods podspec, so CocoaPods projects keep working. In both cases the install steps above are all you need. The plugin requires iOS 16 or later.
 
-This version supports Capacitor 9; minimum iOS 16, Android minSdk 26.
+This version supports Capacitor 9.2.0 and later; minimum iOS 16, Android minSdk 26.
 
 To start a new project on CocoaPods instead of SPM, add the iOS platform with:
 

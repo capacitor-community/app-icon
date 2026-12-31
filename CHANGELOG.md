@@ -1,5 +1,11 @@
 # Change Log
 
+## [8.0.2](https://github.com/capacitor-community/app-icon/compare/v8.0.1...v8.0.2) (2026-12-31)
+
+### Bug Fixes
+
+* Capacitor core >= 9.2.0 (peer dependencies 9.2.x)
+
 ## [8.0.0](https://github.com/capacitor-community/app-icon/compare/v7.0.0...v8.0.0) (2026-12-02)
 
 ### Breaking Changes
