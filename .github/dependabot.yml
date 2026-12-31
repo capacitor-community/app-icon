@@ -1,17 +1,20 @@
 ---
 # Conservative Dependabot version updates only.
 # Security updates are not configured here.
-# Bumping the Capacitor peer range is a deliberate release decision, so
-# major updates to Capacitor packages are ignored below.
-# No labels, assignees, or reviewers: this repository has none that match.
+# Major @capacitor/* updates are ignored below: raising the Capacitor
+# baseline (peer range >=9.2.0, dev dependencies ^9.2.1) is a deliberate
+# release decision.
+# Use Dependabot's default labels; no assignees or reviewers.
 
 version: 2
 updates:
   # npm for the plugin root and the example app. A single block with
   # directories covers both manifests. Development updates are grouped
   # into one weekly PR; production updates in /example are a second group.
-  # @capacitor/* majors are ignored because the Capacitor peer range is a
-  # deliberate release decision.
+  # @capacitor/* majors are ignored because raising the Capacitor baseline
+  # is a deliberate release decision. The pattern also matches the 0.x
+  # @capacitor/docgen, where Dependabot treats 0.MINOR as the major part,
+  # so its 0.x minor bumps are still proposed in the dev group.
   - package-ecosystem: npm
     directories:
       - "/"
@@ -67,7 +70,7 @@ updates:
           - "version-update:semver-major"
 
 # Gradle is omitted for /android and /example/android.
-# /android/build.gradle is a Capacitor library module: androidx and junit
+# android/build.gradle is a Capacitor library module: androidx and junit
 # versions are rootProject.ext ternaries, and capacitor-android is a
 # project dependency Dependabot cannot update. /example/android is a real
 # Gradle project, but library versions live in variables.gradle, which
